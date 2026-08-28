@@ -3,13 +3,21 @@ import bcrypt from 'bcrypt';
 
 
 
-const getAllUsersService = async(page, limit, filter) => {
+const getAllUsersService = async(page, limit, filter, sort) => {
     const totalRecords = await User.countDocuments(filter);
-    const totalPages = Math.ceil(totatRecords/limit);
+    const totalPages = Math.ceil(totalRecords/limit);
+    if(sort === undefined){
+        sort = "_id"
+    }
+    const sortOrder = sort[0] === '-' ? -1 : 1;
+    const sortField = sort[0] === '-' ? sort.slice(1) : sort;
+    const userSort = {
+        [sortField] : sortOrder
+    };
     const skip = (page - 1) * limit;
     const users = await User
                     .find(filter)
-                    .sort({_id : 1})
+                    .sort(userSort)
                     .skip(skip)
                     .limit(limit);
     return {

@@ -4,7 +4,7 @@ import User from "../models/user.models.js";
 import {addUser, userExists, hashedPassword, findUserByEmail,} from '../services/auth.service.js';
 import { redisClient } from "../config/redis.js";
 import asyncHandler from "../utils/AsyncHandler.js";
-
+import { ApiResponse } from "../utils/ApiResponse.js";
 
 const refreshAccessToken = asyncHandler(async (req, res, next) =>{
  
@@ -54,10 +54,7 @@ const refreshAccessToken = asyncHandler(async (req, res, next) =>{
             maxAge: 30 * 24 * 60 * 60 * 1000
         })
         return res.status(200).json(
-            {
-                message: "Access Token Refreshed",
-                token: accessToken
-            }
+            new ApiResponse(200, "Access TOken Refreshed", token=accessToken)
         )
     }
 )
@@ -83,14 +80,14 @@ const registerUser = asyncHandler(async (req, res, next) => {
     
         const newUser = await addUser(name, email, hashedpass);
         
-        return res.status(201).json({
-            message: "User created successfully",
-            user: {
+        return res.status(201).json(
+        new ApiResponse(201, "User Created Successfully",{
                 id: newUser._id,
                 name: newUser.name,
                 email: newUser.email
-            }
-        })
+            } 
+        )
+    )
 })
 
 const loginUser = asyncHandler (async (req, res, next) => {

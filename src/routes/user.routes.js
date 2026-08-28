@@ -2,11 +2,11 @@ import express from 'express';
 import { getAllUsers, getUserById, updateUser, deleteUser } from '../controllers/user.controller.js';
 import { adminOnly, authenticate } from '../middleware/auth.middleware.js';
 import { validateSchema } from '../middleware/validation.middleware.js';
-import { paginationSchema } from '../validators/pagination.validator.js';
+import { userQuerySchema } from '../validators/userQuery.validator.js';
 const router = express.Router();
 
 
-router.get('/', validateSchema(paginationSchema), getAllUsers);
+router.get('/', validateSchema(userQuerySchema), getAllUsers);
 
 router.get('/:id', getUserById);
 

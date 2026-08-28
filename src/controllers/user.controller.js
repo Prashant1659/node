@@ -2,35 +2,30 @@ import {  getAllUsersService, findUserById, updateUserService, deleteUserService
 import { generateAccessToken, generateRefreshToken } from '../utils/jwt.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/AsyncHandler.js';
+import { escapeRegex } from '../utils/escapeRegex.js';
+import { ApiResponse } from '../utils/ApiResponse.js';
 
 
 const getAllUsers = asyncHandler(async (req, res) => {
     
-    const {limit, page, role, name} = req.validatedQuery;
+    const {limit, page, role, name, sort} = req.validatedQuery;
     const filter = {};
 
     if(role !== undefined){
         filter.role = role;
     }
     if(name !== undefined ){
+        const q = escapeRegex(name);
         filter.name = {
-            $regex : name,
+            $regex : q,
             $options: "i" 
         };
     }
-    const result = await getAllUsersService( page, limit, filter );
+    const result = await getAllUsersService( page, limit, filter, sort );
 
-    if(result.users.length === 0){
-        return res.status(200).json({
-            message: "No users found",
-            users : result.users
-        });
-    };
-
-    return res.status(200).json({
-        message : "Users found",
-        users : result.users
-    });
+    return res.status(200).json(
+    new ApiResponse(200, "Users fetched successfully", result)
+    );
 })
 
 const getUserById = asyncHandler(async (req, res, next) => {
